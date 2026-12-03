@@ -56,10 +56,17 @@ struct ContentView: View {
             RouteMapView(routes: model.routes, selectedID: model.selectedID, start: model.plannedStart,
                          fog: model.fog, showFog: showFog, bottomInset: panelHeight,
                          onCenterChange: { [mapCenter] in mapCenter.value = $0 })
-                .overlay {
-                    if model.customStart != nil || model.userLocation == nil { MapCrosshair() }
-                }
                 .ignoresSafeArea()
+            // Centered in the visible map: below the Dynamic Island, above the panel.
+            VStack(spacing: 0) {
+                if model.customStart != nil || model.userLocation == nil {
+                    MapCrosshair().frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    Spacer()
+                }
+                Color.clear.frame(height: panelHeight)
+            }
+            .allowsHitTesting(false)
             panel
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
         }
@@ -203,8 +210,8 @@ struct ContentView: View {
     }
 }
 
-/// Marks the exact center of the map, the point "Start from map center" picks.
-/// Drawn over the full-screen map so it lines up with `MKMapView.centerCoordinate`.
+/// Marks the point "Start from map center" picks: the middle of the visible map
+/// (see `RouteMapView.Coordinator.reportCenter`).
 private struct MapCrosshair: View {
     var body: some View {
         ZStack {

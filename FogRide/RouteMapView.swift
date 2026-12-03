@@ -29,6 +29,10 @@ struct RouteMapView: UIViewRepresentable {
         let c = context.coordinator
         c.onCenterChange = onCenterChange
         map.layoutMargins = UIEdgeInsets(top: 0, left: 0, bottom: bottomInset, right: 0)
+        if c.bottomInset != bottomInset {
+            c.bottomInset = bottomInset
+            c.reportCenter(map)
+        }
 
         // Fog veil.
         let wantFog = showFog ? fog : nil
@@ -125,6 +129,7 @@ struct RouteMapView: UIViewRepresentable {
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var onCenterChange: (CLLocationCoordinate2D) -> Void = { _ in }
+        var bottomInset: CGFloat = 0
         var fogOverlay: FogTileOverlay?
         var fogSource: FogMap?
         var signature = ""
@@ -171,8 +176,18 @@ struct RouteMapView: UIViewRepresentable {
             return nil
         }
 
+        /// Reports the coordinate at the middle of the part of the map you can see: below the
+        /// status bar and Dynamic Island, above the panel. The crosshair in ContentView marks it.
+        func reportCenter(_ mapView: MKMapView) {
+            let insets = mapView.safeAreaInsets
+            let visible = mapView.bounds.inset(by: UIEdgeInsets(top: insets.top, left: insets.left,
+                                                                bottom: insets.bottom + bottomInset, right: insets.right))
+            guard visible.height > 0, visible.width > 0 else { return }
+            onCenterChange(mapView.convert(CGPoint(x: visible.midX, y: visible.midY), toCoordinateFrom: mapView))
+        }
+
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
-            onCenterChange(mapView.centerCoordinate)
+            reportCenter(mapView)
             let heading = mapView.camera.heading
             for mark in marks {
                 mapView.view(for: mark)?.transform = CGAffineTransform(rotationAngle: (mark.bearing - heading) * .pi / 180)

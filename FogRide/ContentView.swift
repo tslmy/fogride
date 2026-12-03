@@ -27,8 +27,6 @@ struct ContentView: View {
     @AppStorage("showFog") private var showFog = true
     @State private var pickingFolder = false
     @State private var showingSettings = false
-    /// Which leg of the selected loop the Apple Maps button opens next.
-    @State private var appleLeg = 0
 
     var body: some View {
         Group {
@@ -61,8 +59,8 @@ struct ContentView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
         }
         .overlay(alignment: .topTrailing) { mapButtons }
-        .onChange(of: model.selectedID) { appleLeg = 0 }
-        .onChange(of: model.routes.first?.length) { appleLeg = 0 }
+        .onChange(of: model.selectedID) { if !model.isPinned { model.appleLeg = 0 } }
+        .onChange(of: model.routes.first?.length) { if !model.isPinned { model.appleLeg = 0 } }
     }
 
     private var mapButtons: some View {
@@ -86,6 +84,7 @@ struct ContentView: View {
                 Image(systemName: model.customStart == nil ? "location.fill" : "scope").frame(width: 44, height: 44)
             }
             .accessibilityLabel("Start point")
+            .disabled(model.isPinned)
         }
         .font(.system(size: 17, weight: .semibold))
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -96,7 +95,12 @@ struct ContentView: View {
     private var panel: some View {
         VStack(alignment: .leading, spacing: 12) {
             statusRow
-            if !model.routes.isEmpty {
+            if model.isPinned {
+                pinnedRow
+            }
+            if let route = model.selected, model.isPinned {
+                RouteCard(route: route, selected: true, speedKmh: model.speedKmh)
+            } else if !model.routes.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(model.routes) { route in
@@ -108,27 +112,31 @@ struct ContentView: View {
                 }
                 .padding(.horizontal, -16)
             }
-            DistanceSlider()
+            if !model.isPinned {
+                DistanceSlider()
+            }
             if let route = model.selected {
                 HStack(spacing: 10) {
                     Button {
+                        model.pinSelected()
                         if let url = RouteExport.googleMapsURL(route) { openURL(url) }
                     } label: {
                         Text("Google Maps").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     Button {
-                        RouteExport.openInAppleMaps(route, leg: appleLeg)
-                        appleLeg = (appleLeg + 1) % RouteExport.appleLegCount
+                        model.pinSelected()
+                        RouteExport.openInAppleMaps(route, leg: model.appleLeg)
+                        model.advanceAppleLeg()
                     } label: {
                         VStack(spacing: 0) {
                             Text("Apple Maps")
-                            Text("leg \(appleLeg + 1) of \(RouteExport.appleLegCount)").font(.caption2)
+                            Text("leg \(model.appleLeg + 1) of \(RouteExport.appleLegCount)").font(.caption2)
                         }
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityLabel("Apple Maps, leg \(appleLeg + 1) of \(RouteExport.appleLegCount)")
+                    .accessibilityLabel("Apple Maps, leg \(model.appleLeg + 1) of \(RouteExport.appleLegCount)")
                     if let gpx = RouteExport.gpxFile(route) {
                         ShareLink(item: gpx) {
                             Image(systemName: "square.and.arrow.up").frame(height: 20)
@@ -145,6 +153,22 @@ struct ContentView: View {
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
         .padding(.horizontal, 8)
+    }
+
+    private var pinnedRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "pin.fill").foregroundStyle(Palette.fresh)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Riding this loop").font(.subheadline.weight(.semibold))
+                Text("Kept until you end it, even if FogRide closes.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("End Ride", role: .destructive) { model.unpin() }
+                .buttonStyle(.bordered)
+                .font(.subheadline.weight(.semibold))
+        }
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder private var statusRow: some View {

@@ -1,7 +1,7 @@
 import Foundation
 
-struct PlannedRoute: Identifiable, Sendable {
-    struct Run: Identifiable, Sendable {
+struct PlannedRoute: Identifiable, Codable, Sendable {
+    struct Run: Identifiable, Codable, Sendable {
         let id: Int
         /// True when this stretch is still under fog (and not a repeat within the route).
         let isNew: Bool

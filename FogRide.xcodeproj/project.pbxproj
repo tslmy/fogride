@@ -8,7 +8,18 @@
 
 /* Begin PBXFileReference section */
 		F0A000000000000000000001 /* FogRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FogRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0A000000000000000000101 /* FogRideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FogRideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		F0A000000000000000000108 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F0A000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0A000000000000000000006;
+			remoteInfo = FogRide;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F0A000000000000000000002 /* FogRide */ = {
@@ -16,10 +27,22 @@
 			path = FogRide;
 			sourceTree = "<group>";
 		};
+		F0A000000000000000000102 /* FogRideTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FogRideTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F0A000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0A000000000000000000103 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				F0A000000000000000000002 /* FogRide */,
+				F0A000000000000000000102 /* FogRideTests */,
 				F0A000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				F0A000000000000000000001 /* FogRide.app */,
+				F0A000000000000000000101 /* FogRideTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,6 +93,27 @@
 			productReference = F0A000000000000000000001 /* FogRide.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F0A000000000000000000106 /* FogRideTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F0A00000000000000000010C /* Build configuration list for PBXNativeTarget "FogRideTests" */;
+			buildPhases = (
+				F0A000000000000000000107 /* Sources */,
+				F0A000000000000000000103 /* Frameworks */,
+				F0A000000000000000000104 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F0A000000000000000000109 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F0A000000000000000000102 /* FogRideTests */,
+			);
+			name = FogRideTests;
+			productName = FogRideTests;
+			productReference = F0A000000000000000000101 /* FogRideTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -80,6 +126,10 @@
 				TargetAttributes = {
 					F0A000000000000000000006 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					F0A000000000000000000106 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = F0A000000000000000000006;
 					};
 				};
 			};
@@ -98,12 +148,20 @@
 			projectRoot = "";
 			targets = (
 				F0A000000000000000000006 /* FogRide */,
+				F0A000000000000000000106 /* FogRideTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		F0A000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0A000000000000000000104 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -120,7 +178,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F0A000000000000000000107 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F0A000000000000000000109 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0A000000000000000000006 /* FogRide */;
+			targetProxy = F0A000000000000000000108 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F0A00000000000000000000D /* Debug */ = {
@@ -219,6 +292,42 @@
 			};
 			name = Release;
 		};
+		F0A00000000000000000010D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fogride.FogRideTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FogRide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FogRide";
+			};
+			name = Debug;
+		};
+		F0A00000000000000000010E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fogride.FogRideTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FogRide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FogRide";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -236,6 +345,15 @@
 			buildConfigurations = (
 				F0A00000000000000000000F /* Debug */,
 				F0A000000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F0A00000000000000000010C /* Build configuration list for PBXNativeTarget "FogRideTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0A00000000000000000010D /* Debug */,
+				F0A00000000000000000010E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

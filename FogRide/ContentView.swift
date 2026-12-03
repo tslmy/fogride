@@ -55,6 +55,16 @@ struct ContentView: View {
                          fog: model.fog, showFog: showFog, bottomInset: panelHeight,
                          onCenterChange: { [mapCenter] in mapCenter.value = $0 })
                 .ignoresSafeArea()
+            // Centered in the visible map: below the Dynamic Island, above the panel.
+            VStack(spacing: 0) {
+                if model.customStart != nil || model.userLocation == nil {
+                    MapCrosshair().frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    Spacer()
+                }
+                Color.clear.frame(height: panelHeight)
+            }
+            .allowsHitTesting(false)
             panel
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
         }
@@ -220,6 +230,36 @@ struct ContentView: View {
             }
         case .ready, .needsFog:
             EmptyView()
+        }
+    }
+}
+
+/// Marks the point "Start from map center" picks: the middle of the visible map
+/// (see `RouteMapView.Coordinator.reportCenter`).
+private struct MapCrosshair: View {
+    var body: some View {
+        ZStack {
+            arms(thickness: 4).foregroundStyle(.white)
+            arms(thickness: 2).foregroundStyle(.black)
+            Circle().fill(.black).frame(width: 4, height: 4)
+                .overlay(Circle().stroke(.white, lineWidth: 1))
+        }
+        .shadow(color: .black.opacity(0.3), radius: 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Four arms with a gap in the middle, so the spot under the cross stays visible.
+    private func arms(thickness: CGFloat) -> some View {
+        let length: CGFloat = 14, gap: CGFloat = 6
+        let offset = gap + length / 2
+        return ZStack {
+            ForEach([0.0, 90, 180, 270], id: \.self) { angle in
+                Rectangle()
+                    .frame(width: thickness, height: length + thickness - 2)
+                    .offset(y: -offset)
+                    .rotationEffect(.degrees(angle))
+            }
         }
     }
 }

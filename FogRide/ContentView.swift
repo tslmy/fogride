@@ -56,6 +56,9 @@ struct ContentView: View {
             RouteMapView(routes: model.routes, selectedID: model.selectedID, start: model.plannedStart,
                          fog: model.fog, showFog: showFog, bottomInset: panelHeight,
                          onCenterChange: { [mapCenter] in mapCenter.value = $0 })
+                .overlay {
+                    if model.customStart != nil || model.userLocation == nil { MapCrosshair() }
+                }
                 .ignoresSafeArea()
             panel
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
@@ -196,6 +199,36 @@ struct ContentView: View {
             }
         case .ready, .needsFog:
             EmptyView()
+        }
+    }
+}
+
+/// Marks the exact center of the map, the point "Start from map center" picks.
+/// Drawn over the full-screen map so it lines up with `MKMapView.centerCoordinate`.
+private struct MapCrosshair: View {
+    var body: some View {
+        ZStack {
+            arms(thickness: 4).foregroundStyle(.white)
+            arms(thickness: 2).foregroundStyle(.black)
+            Circle().fill(.black).frame(width: 4, height: 4)
+                .overlay(Circle().stroke(.white, lineWidth: 1))
+        }
+        .shadow(color: .black.opacity(0.3), radius: 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Four arms with a gap in the middle, so the spot under the cross stays visible.
+    private func arms(thickness: CGFloat) -> some View {
+        let length: CGFloat = 14, gap: CGFloat = 6
+        let offset = gap + length / 2
+        return ZStack {
+            ForEach([0.0, 90, 180, 270], id: \.self) { angle in
+                Rectangle()
+                    .frame(width: thickness, height: length + thickness - 2)
+                    .offset(y: -offset)
+                    .rotationEffect(.degrees(angle))
+            }
         }
     }
 }

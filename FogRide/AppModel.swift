@@ -40,6 +40,12 @@ final class AppModel {
         didSet { UserDefaults.standard.set(speedKmh, forKey: "speedKmh") }
     }
 
+    /// The loop the rider set out on, kept on disk until they end it. While set, nothing re-plans.
+    private(set) var pinned: PinnedRide?
+    var isPinned: Bool { pinned != nil }
+    /// Which leg of the selected loop the Apple Maps button opens next.
+    var appleLeg = 0
+
     var start: Coord? { customStart ?? userLocation }
     var selected: PlannedRoute? { routes.first { $0.id == selectedID } }
 
@@ -50,11 +56,60 @@ final class AppModel {
     @ObservationIgnored private var planTask: Task<Void, Never>?
     @ObservationIgnored private var locationTask: Task<Void, Never>?
     @ObservationIgnored private let locationManager = CLLocationManager()
+    @ObservationIgnored private let pinStore: PinnedRideStore
 
     private static let bookmarkKey = "fogFolderBookmark"
 
-    init() {
+    init(pinStore: PinnedRideStore = .standard) {
+        self.pinStore = pinStore
         restoreFogFolder()
+        restorePinnedRide()
+    }
+
+    // MARK: - Pinned ride
+
+    private func restorePinnedRide() {
+        guard let ride = pinStore.load() else { return }
+        pinned = ride
+        routes = [ride.route]
+        selectedID = ride.route.id
+        plannedStart = ride.start
+        appleLeg = ride.appleLeg
+        if fog != nil { phase = .ready }
+    }
+
+    /// Saves the selected loop so it survives the app being purged. Called when the rider hands
+    /// it to a navigation app; does nothing if a ride is already pinned.
+    func pinSelected() {
+        guard pinned == nil, let route = selected, let start = route.coords.first else { return }
+        planTask?.cancel()
+        let ride = PinnedRide(route: route, start: start, appleLeg: appleLeg, pinnedAt: Date())
+        pinned = ride
+        routes = [route]
+        phase = .ready
+        downloadStarted = nil
+        persistPin()
+    }
+
+    /// Moves the Apple Maps button on to the next leg, remembering it for a pinned ride.
+    func advanceAppleLeg() {
+        appleLeg = (appleLeg + 1) % RouteExport.appleLegCount
+        guard pinned != nil else { return }
+        pinned?.appleLeg = appleLeg
+        persistPin()
+    }
+
+    /// Ends the pinned ride and plans fresh loops from the current start.
+    func unpin() {
+        pinned = nil
+        pinStore.clear()
+        appleLeg = 0
+        plan()
+    }
+
+    private func persistPin() {
+        guard let pinned else { return }
+        try? pinStore.save(pinned)
     }
 
     // MARK: - Fog of World folder
@@ -159,6 +214,7 @@ final class AppModel {
     }
 
     func plan() {
+        guard pinned == nil else { return }
         planTask?.cancel()
         downloadStarted = nil
         guard let fog else { phase = .needsFog; return }
@@ -196,7 +252,7 @@ final class AppModel {
                 let planner = Planner(g: g)
                 let found = await planner.plan(start: start, target: target)
                 try Task.checkCancellation()
-                guard let self else { return }
+                guard let self, self.pinned == nil else { return }
                 self.routes = found
                 self.selectedID = found.first?.id
                 self.plannedStart = found.first?.coords.first

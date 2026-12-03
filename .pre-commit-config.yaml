@@ -1,0 +1,41 @@
+# Run on all files:   uvx pre-commit run --all-files
+# Update hook revs:   uvx pre-commit autoupdate
+ci:
+  autoupdate_schedule: monthly
+  autoupdate_commit_msg: "chore(pre-commit): update hooks"
+  autofix_commit_msg: "style: apply pre-commit fixes"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-json
+      - id: check-xml
+        files: \.(xml|xcscheme|xcworkspacedata|plist|entitlements|gpx|svg)$
+        types: [text]
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        # Xcode rewrites asset catalogs without a final newline.
+        exclude: \.xcassets/.*\.json$|^docs/CNAME$
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        # `inout` is a Swift keyword; `nd` is a variable name in Planner.swift.
+        args: [--ignore-words-list, "inout,nd"]

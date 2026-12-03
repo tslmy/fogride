@@ -1,9 +1,15 @@
-import sys, math, random
+import random
+import sys
+
 from PIL import Image, ImageDraw, ImageFilter
+
 S = 2048  # draw at 2x, downsample to 1024
 random.seed(7)
 
-def lerp(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+def lerp(a, b, t):
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
 
 # The map underneath: pale paper with a street grid, rotated a little.
 paper = Image.new("RGB", (S, S), (244, 240, 230))
@@ -31,21 +37,43 @@ drift = drift.filter(ImageFilter.GaussianBlur(110))
 fog = Image.composite(Image.new("RGB", (S, S), (150, 164, 205)), fog, drift)
 
 # The ride: a closed loop with a few street-like corners.
-pts = [(520, 1560), (420, 860), (700, 400), (1240, 380), (1640, 600), (1660, 1100), (1300, 1200), (1360, 1620), (880, 1700)]
+pts = [
+    (520, 1560),
+    (420, 860),
+    (700, 400),
+    (1240, 380),
+    (1640, 600),
+    (1660, 1100),
+    (1300, 1200),
+    (1360, 1620),
+    (880, 1700),
+]
+
+
 def smooth(points, rounds=2):
     for _ in range(rounds):
         out = []
         for i in range(len(points)):
             a, b = points[i], points[(i + 1) % len(points)]
-            out += [(a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75)]
+            out += [
+                (a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25),
+                (a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75),
+            ]
         points = out
     return points
+
+
 loop = smooth(pts)
+
+
 def stroke(draw, width, fill):
     closed = loop + [loop[0]]
     draw.line(closed, fill=fill, width=width, joint="curve")
     for x, y in loop:
-        draw.ellipse([x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill=fill)
+        draw.ellipse(
+            [x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill=fill
+        )
+
 
 # Riding clears a swath of fog with a soft edge.
 hole = Image.new("L", (S, S), 0)

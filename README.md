@@ -26,6 +26,18 @@ its maker, Ollix.
    bundle identifier (`dev.fogride.FogRide`) if Xcode says it is taken.
 3. Plug in your iPhone, pick it as the run destination, and press Run.
 
+### Keeping it installed with a free team
+
+Apps signed with a free Personal Team stop opening after 7 days. `tools/redeploy.sh` rebuilds
+the local `main` branch with a fresh profile and reinstalls it, renewing every 3 days.
+
+1. Copy the script to `~/Library/Application Support/FogRide-redeploy/`.
+2. Next to it, create a file named `config` that sets `TEAM=` to your team ID and `DEVICE=` to
+   your iPhone's UDID (from `xcrun devicectl list devices`). Set `REPO=` if your checkout is
+   not `~/Projects/fogride`.
+3. Run the copy with `--force` once to check it works, then schedule it every few hours with a
+   launchd agent.
+
 ## Connecting Fog of World
 
 iOS does not let one app read another app's private storage, so FogRide reads the `Sync`
@@ -76,7 +88,8 @@ can differ from the line FogRide drew. GPX is the only exact handoff.
 - `FogRide/RouteExport.swift` hands routes to other apps.
 - `FogRide/FogTileOverlay.swift` draws the fog veil; `FogRide/RouteMapView.swift` is the map.
 - `FogRide/AppModel.swift` and `FogRide/ContentView.swift` are the app itself.
-- `docs/` is the website; `tools/make_icon.py` draws the app icon.
+- `docs/` is the website; `tools/make_icon.py` draws the app icon; `tools/redeploy.sh`
+  reinstalls the app on a schedule.
 
 The Debug configuration is compiled with optimization on, because route planning is roughly
 500 times slower without it.
